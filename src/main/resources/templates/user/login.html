@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xác thực - Nhà Sách</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --orange: #003366; /* Đổi thành Xanh Navy đậm (Màu chủ đạo, nút bấm) */
+            --orange-soft: #285A98; /* Xanh Navy nhạt hơn chút để dùng khi hover chuột */
+            --ink: #111827; /* Màu chữ chính (xanh đen đậm) cho dễ đọc */
+            --white: #FFFFFF; /* Giữ nguyên màu trắng */
+            --bg-page: #F3F6F9; /* Đổi nền web sang trắng xám nhẹ để nổi form trắng lên */
+            --input-bg: #FFFFFF; /* Nền ô nhập liệu màu trắng */
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-page);
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; overflow: hidden; position: relative;
+        }
+
+        /* ===== ÁNH SÁNG AMBIENT NEON MỜ ===== */
+        .ambient-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(140px); /* Blur cực mạnh tạo vầng sáng êm ái */
+            z-index: -1;
+            animation: float-blob 12s infinite alternate ease-in-out;
+        }
+        .blob-1 {
+            width: 600px; height: 600px;
+            background: rgba(255, 77, 0, 0.25); /* Ánh sáng cam hoàng hôn */
+            top: -150px; left: -150px;
+        }
+        .blob-2 {
+            width: 500px; height: 500px;
+            background: rgba(67, 56, 202, 0.25); /* Ánh sáng xanh Indigo tạo chiều sâu */
+            bottom: -100px; right: -100px;
+            animation-delay: -3s;
+        }
+        @keyframes float-blob {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(60px, 40px) scale(1.1); }
+        }
+
+        /* ===== LOGO ===== */
+        .brand-logo {
+            position: absolute; top: 40px; left: 50px;
+            font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 900;
+            color: var(--white); /* Đổi logo thành màu trắng để nổi trên nền tối */
+            text-decoration: none; z-index: 100;
+            letter-spacing: -0.5px; transition: 0.3s;
+        }
+        .brand-logo::after { content: '●'; font-size: 12px; color: var(--orange); position: absolute; bottom: 4px; right: -14px; }
+        .brand-logo:hover { color: var(--orange); }
+
+        /* ===== CONTAINER (TRẮNG TINH KHÔI, NỔI BẬT) ===== */
+        .container {
+            background-color: var(--white);
+            border-radius: 30px;
+            /* Bóng đổ đậm hơn để form tách hẳn khỏi nền tối */
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05);
+            position: relative; overflow: hidden;
+            width: 960px; max-width: 100%; min-height: 600px; z-index: 10;
+        }
+
+        .form-container {
+            position: absolute; top: 0; height: 100%;
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .sign-in-container { left: 0; width: 50%; z-index: 2; }
+        .sign-up-container { left: 0; width: 50%; opacity: 0; z-index: 1; }
+
+        form {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 0 60px; height: 100%; text-align: center;
+            background: var(--white);
+        }
+
+        h1 { font-family: 'Playfair Display', serif; font-weight: 800; color: var(--ink); font-size: 36px; margin-bottom: 8px; letter-spacing: -0.5px; }
+        p.sub-text { font-size: 14.5px; color: #6B7280; margin-bottom: 30px; line-height: 1.6; }
+        a.forgot { color: #6B7280; font-size: 13.5px; font-weight: 600; text-decoration: none; margin-top: 18px; transition: 0.3s; }
+        a.forgot:hover { color: var(--orange); }
+
+        /* Khung nhập liệu (Xám nhạt dịu mắt) */
+        input {
+            width: 100%; padding: 15px 22px; margin: 8px 0;
+            background: var(--input-bg); border: 2px solid transparent;
+            border-radius: 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14.5px;
+            color: var(--ink); outline: none; transition: 0.3s;
+        }
+        input::placeholder { color: #9CA3AF; font-weight: 400; }
+        input:focus { background: var(--white); border-color: var(--orange); box-shadow: 0 0 0 4px rgba(255,77,0,0.1); }
+
+        /* Nút bấm */
+        button {
+            border-radius: 50px; border: none;
+            background: var(--orange); color: var(--white); font-size: 14px; font-weight: 700;
+            padding: 16px 45px; width: 100%; margin-top: 24px;
+            letter-spacing: 0.5px; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 8px 20px rgba(255,77,0,0.2); font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        button:hover { background: var(--orange-soft); transform: translateY(-3px); box-shadow: 0 12px 25px rgba(255,77,0,0.3); }
+
+        button.ghost {
+            background: rgba(255,255,255,0.15); border: 1.5px solid var(--white); backdrop-filter: blur(5px); width: auto; padding: 14px 40px; margin-top: 10px; box-shadow: none; transition: 0.3s;
+        }
+        button.ghost:hover { background: var(--white); color: var(--orange); transform: translateY(-2px); }
+
+        /* ===== OVERLAY ===== */
+        .overlay-container {
+            position: absolute; top: 0; left: 50%; width: 50%; height: 100%;
+            overflow: hidden; transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94); z-index: 100;
+        }
+        .overlay {
+            background: linear-gradient(135deg, rgba(255, 77, 0, 0.85), rgba(255, 122, 64, 0.85)),
+            url('https://images.unsplash.com/photo-1495446815901-a7297e633e8d?q=80&w=1000&auto=format&fit=crop') center/cover;
+            color: var(--white); position: relative; left: -100%; height: 100%; width: 200%;
+            transform: translateX(0); transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .overlay-panel {
+            position: absolute; display: flex; align-items: center; justify-content: center; flex-direction: column;
+            padding: 0 60px; text-align: center; top: 0; height: 100%; width: 50%;
+            transform: translateX(0); transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .overlay-left { transform: translateX(-20%); }
+        .overlay-right { right: 0; transform: translateX(0); }
+
+        .overlay-panel h1 { color: white; text-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        .overlay-panel p { color: rgba(255,255,255,0.95); font-size: 15.5px; line-height: 1.7; text-shadow: 0 1px 5px rgba(0,0,0,0.1); margin-bottom: 30px; }
+
+        /* Classes trượt Form */
+        .container.right-panel-active .sign-in-container { transform: translateX(100%); }
+        .container.right-panel-active .sign-up-container { transform: translateX(100%); opacity: 1; z-index: 5; }
+        .container.right-panel-active .overlay-container { transform: translateX(-100%); }
+        .container.right-panel-active .overlay { transform: translateX(50%); }
+        .container.right-panel-active .overlay-left { transform: translateX(0); }
+        .container.right-panel-active .overlay-right { transform: translateX(20%); }
+
+        /* Thông báo */
+        .alert-box { width: 100%; padding: 14px; border-radius: 12px; font-size: 13.5px; font-weight: 600; margin-bottom: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .alert-error { background: #FEF2F2; color: #EF4444; border: 1px solid #FEE2E2; }
+        .alert-success { background: #ECFDF5; color: #10B981; border: 1px solid #D1FAE5; }
+    </style>
+</head>
+<body>
+
+<div class="ambient-blob blob-1"></div>
+<div class="ambient-blob blob-2"></div>
+
+<a href="/books" class="brand-logo">Tiệm sách HihiHaha</a>
+
+<div class="container" id="container">
+
+    <div class="form-container sign-up-container">
+        <form th:action="@{/register}" method="post">
+            <h1>Tạo Tài Khoản</h1>
+            <p class="sub-text">Mở ra chân trời tri thức mới cùng Tiệm sách HihiHaha</p>
+
+            <input type="text" name="username" placeholder="Tên đăng nhập" required />
+            <input type="email" name="email" placeholder="Địa chỉ Email" required />
+            <input type="password" name="password" placeholder="Mật khẩu" required />
+
+            <button type="submit">Đăng ký ngay</button>
+        </form>
+    </div>
+
+    <div class="form-container sign-in-container">
+        <form th:action="@{/login}" method="post">
+            <h1>Đăng Nhập</h1>
+            <p class="sub-text">Chào mừng bạn trở lại với thế giới sách</p>
+
+            <div th:if="${param.error}" class="alert-box alert-error"><i class="bi bi-shield-x"></i> Sai thông tin đăng nhập!</div>
+            <div th:if="${param.logout}" class="alert-box alert-success"><i class="bi bi-check-circle"></i> Đăng xuất an toàn!</div>
+            <div th:if="${param.success}" class="alert-box alert-success"><i class="bi bi-stars"></i> Đăng ký thành công!</div>
+
+            <input type="text" name="username" placeholder="Tên đăng nhập" required />
+            <input type="password" name="password" placeholder="Mật khẩu" required />
+
+            <a href="#" class="forgot">Bạn quên mật khẩu?</a>
+            <button type="submit">Đăng nhập</button>
+        </form>
+    </div>
+
+    <div class="overlay-container">
+        <div class="overlay">
+            <div class="overlay-panel overlay-left">
+                <h1>Đã có tài khoản?</h1>
+                <p>Không gian sách tĩnh lặng đang chờ đón bạn. Hãy đăng nhập để tiếp tục khám phá.</p>
+                <button class="ghost" id="signIn">Đăng nhập ngay</button>
+            </div>
+            <div class="overlay-panel overlay-right">
+                <h1>Khách hàng mới?</h1>
+                <p>Tạo tài khoản chỉ trong vài giây để lấp đầy kệ sách và nhận những ưu đãi dành riêng cho bạn.</p>
+                <button class="ghost" id="signUp">Tạo tài khoản</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const signUpButton = document.getElementById('signUp');
+    const signInButton = document.getElementById('signIn');
+    const container = document.getElementById('container');
+
+    signUpButton.addEventListener('click', () => container.classList.add("right-panel-active"));
+    signInButton.addEventListener('click', () => container.classList.remove("right-panel-active"));
+</script>
+
+</body>
+</html>

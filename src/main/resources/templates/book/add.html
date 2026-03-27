@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thêm Sách Mới - Admin Nhà Sách</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --orange: #003366;
+            --orange-gradient: linear-gradient(135deg, #003366, #285A98);
+            --ink: #0F172A;
+            --white: #FFFFFF;
+            --border: #E2E8F0;
+            --text-muted: #64748B;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F8FAFC;
+            /* Hiệu ứng nền lưới siêu mờ (Grid Pattern) */
+            background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--ink);
+            position: relative;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Đèn nền hắt sáng (Ambient Orbs) tạo độ sâu */
+        .ambient-orb {
+            position: absolute; border-radius: 50%; filter: blur(120px); z-index: -1; opacity: 0.4; pointer-events: none;
+        }
+        .orb-1 { width: 500px; height: 500px; background: #FF4D00; top: -150px; left: -100px; }
+        .orb-2 { width: 400px; height: 400px; background: #3B82F6; bottom: -100px; right: -50px; }
+
+        /* --- ADMIN TOPBAR --- */
+        .admin-topbar {
+            background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.5); box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            padding: 16px 30px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100;
+        }
+        .admin-brand { font-size: 22px; font-weight: 900; color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 10px; letter-spacing: -0.5px;}
+        .admin-badge { background: var(--orange-gradient); color: var(--white); font-size: 10px; padding: 4px 10px; border-radius: 8px; font-weight: 800; letter-spacing: 1.5px; box-shadow: 0 4px 10px rgba(255,77,0,0.3);}
+        .back-btn { color: var(--text-muted); text-decoration: none; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; transition: 0.2s; background: white; padding: 8px 16px; border-radius: 50px; border: 1px solid var(--border); box-shadow: 0 2px 5px rgba(0,0,0,0.02);}
+        .back-btn:hover { color: var(--orange); border-color: var(--orange); transform: translateY(-1px); }
+
+        /* --- LAYOUT CHÍNH --- */
+        .admin-container { max-width: 1100px; margin: 50px auto; padding: 0 20px; animation: fadeUp 0.6s ease-out; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .page-header { margin-bottom: 30px; text-align: center; }
+        .page-title { font-size: 36px; font-weight: 900; margin-bottom: 10px; letter-spacing: -1px; }
+        .page-desc { color: var(--text-muted); font-size: 16px; }
+
+        /* Khối Card bọc Form (Glassmorphism mượt mà) */
+        .admin-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.6);
+            overflow: hidden;
+            display: flex; flex-wrap: wrap;
+        }
+
+        .form-section { flex: 1.2; min-width: 400px; padding: 50px; border-right: 1px solid #F1F5F9; }
+        .image-section { flex: 0.8; min-width: 350px; padding: 50px; background: #F8FAFC; display: flex; flex-direction: column; }
+
+        /* --- CÁC THÀNH PHẦN TRONG FORM --- */
+        .section-title {
+            font-size: 18px; font-weight: 800; margin-bottom: 30px; display: flex; align-items: center; gap: 12px; color: var(--ink);
+        }
+        .icon-box {
+            width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px;
+            background: linear-gradient(135deg, rgba(255,77,0,0.1), rgba(255,77,0,0.02)); color: var(--orange); border: 1px solid rgba(255,77,0,0.15);
+        }
+
+        .form-group { margin-bottom: 24px; }
+        .form-label { font-weight: 700; font-size: 14px; margin-bottom: 8px; display: block; color: var(--ink); }
+        .form-control {
+            border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px;
+            font-size: 15px; transition: 0.3s; background: #F8FAFC; color: var(--ink); font-weight: 500;
+        }
+        .form-control:focus { background: white; border-color: var(--orange); box-shadow: 0 0 0 4px rgba(255,77,0,0.1); outline: none; }
+        .form-control::placeholder { color: #94A3B8; font-weight: 400; }
+
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        /* --- KHU VỰC UPLOAD ẢNH NỔI BẬT --- */
+        .upload-area {
+            border: 2px dashed #CBD5E1; border-radius: 20px; background: var(--white);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 40px 20px; cursor: pointer; transition: 0.3s; position: relative;
+            flex-grow: 1; min-height: 320px; overflow: hidden;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.02);
+        }
+        .upload-area:hover { border-color: var(--orange); background: rgba(255,77,0,0.02); }
+        .upload-area:hover .upload-icon { transform: translateY(-5px) scale(1.1); color: var(--orange); }
+
+        .upload-icon { font-size: 48px; color: #94A3B8; margin-bottom: 16px; transition: 0.3s; }
+        .upload-text { font-size: 15px; font-weight: 700; color: var(--ink); text-align: center; margin-bottom: 6px;}
+        .upload-sub { font-size: 13px; color: var(--text-muted); text-align: center; }
+
+        #imagePreview {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: contain; background: var(--white); padding: 15px; display: none; z-index: 10;
+        }
+
+        /* Nút Submit Phát Sáng */
+        .btn-save {
+            background: var(--orange-gradient); color: var(--white); border: none; padding: 18px 30px;
+            border-radius: 14px; font-weight: 800; font-size: 15px; width: 100%; margin-top: 30px;
+            transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 10px;
+            box-shadow: 0 10px 20px rgba(255, 77, 0, 0.25); text-transform: uppercase; letter-spacing: 1px;
+        }
+        .btn-save:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(255, 77, 0, 0.35); filter: brightness(1.1); }
+    </style>
+</head>
+<body>
+
+<div class="ambient-orb orb-1"></div>
+<div class="ambient-orb orb-2"></div>
+
+<div class="admin-topbar">
+    <a href="/books" class="admin-brand">Tiệm sách HihiHaha <span class="admin-badge">WORKSPACE</span></a>
+    <a href="/books" class="back-btn"><i class="bi bi-arrow-left"></i> Trở về kho sách</a>
+</div>
+
+<div class="admin-container">
+    <div class="page-header">
+        <h1 class="page-title">Thêm Sách Mới</h1>
+        <div class="page-desc">Khởi tạo dữ liệu cho một tác phẩm mới trên hệ thống.</div>
+    </div>
+
+    <form th:action="@{/books/add}" th:object="${book}" method="post" enctype="multipart/form-data" class="admin-card">
+
+        <div class="form-section">
+            <div class="section-title">
+                <div class="icon-box"><i class="bi bi-journal-text"></i></div>
+                Thông tin cơ bản
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Tên cuốn sách *</label>
+                <input type="text" class="form-control" th:field="*{title}" placeholder="Nhập tiêu đề sách..." required>
+                <div class="text-danger small mt-1 fw-bold" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Tên tác giả *</label>
+                <input type="text" class="form-control" th:field="*{author}" placeholder="Nhập tên tác giả..." required>
+                <div class="text-danger small mt-1 fw-bold" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></div>
+            </div>
+
+            <div class="row-2">
+                <div class="form-group">
+                    <label class="form-label">Giá bán (VNĐ) *</label>
+                    <div class="input-group">
+                        <input type="number" step="1000" class="form-control" th:field="*{price}" placeholder="0" required>
+                        <span class="input-group-text border-0 bg-light fw-bold text-muted px-3" style="border-radius: 0 12px 12px 0;">₫</span>
+                    </div>
+                    <div class="text-danger small mt-1 fw-bold" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Danh mục *</label>
+                    <select class="form-select form-control" th:field="*{category}" required>
+                        <option value="">-- Chọn danh mục --</option>
+                        <option value="Văn Học">Văn Học</option>
+                        <option value="Kinh Tế - Kỹ Năng">Kinh Tế - Kỹ Năng</option>
+                        <option value="Tin Học - Ngoại Ngữ">Tin Học - Ngoại Ngữ</option>
+                        <option value="Truyện Tranh - Manga">Truyện Tranh - Manga</option>
+                    </select>
+                    <div class="text-danger small mt-1 fw-bold" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-save">
+                <i class="bi bi-cloud-check-fill fs-5"></i> XUẤT BẢN SÁCH
+            </button>
+        </div>
+
+        <div class="image-section">
+            <div class="section-title">
+                <div class="icon-box"><i class="bi bi-images"></i></div>
+                Hình ảnh hiển thị
+            </div>
+
+            <div class="form-group mb-4">
+                <label class="form-label">Dán Link URL (Tùy chọn)</label>
+                <input type="text" class="form-control" id="imageUrlInput" th:field="*{imageUrl}" placeholder="https://...">
+            </div>
+
+            <div class="upload-area" id="uploadArea">
+                <i class="bi bi-cloud-arrow-up upload-icon"></i>
+                <div class="upload-text">Click hoặc kéo thả ảnh vào đây</div>
+                <div class="upload-sub">Hỗ trợ định dạng: JPG, PNG, WebP</div>
+
+                <img id="imagePreview" src="" alt="Preview">
+                <input type="file" name="imageFile" id="fileInput" accept="image/*" style="position: absolute; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 20;">
+            </div>
+        </div>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const fileInput = document.getElementById('fileInput');
+    const urlInput = document.getElementById('imageUrlInput');
+    const imgPreview = document.getElementById('imagePreview');
+
+    fileInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                imgPreview.src = e.target.result;
+                imgPreview.style.display = 'block';
+                urlInput.value = '';
+            }
+            reader.readAsDataURL(this.files[0]);
+        }
+    });
+
+    urlInput.addEventListener('input', function() {
+        if (this.value) {
+            imgPreview.src = this.value;
+            imgPreview.style.display = 'block';
+        } else {
+            if(fileInput.files.length === 0) imgPreview.style.display = 'none';
+        }
+    });
+</script>
+</body>
+</html>

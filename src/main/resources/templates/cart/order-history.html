@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch sử Đơn Hàng - Tiệm sách HihiHaha</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --orange: #003366;           /* Xanh Navy đậm cho nút, thanh menu */
+            --orange-soft: #1e4b8a;      /* Xanh nhạt hơn khi di chuột vào */
+            --orange-gradient: linear-gradient(135deg, #003366, #001f3f);
+            --white: #FFFFFF;            /* Trắng tinh khôi */
+            --bg-page: #f4f7f6;          /* Màu nền xám trắng cực sang */
+            --ink: #111827;              /* Màu chữ đen đậm dễ đọc */
+        }
+
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-page); color: var(--ink); min-height: 100vh; }
+
+        /* ===== TOPBAR ===== */
+        .topbar { background: var(--ink); padding: 16px 0; border-bottom: 3px solid var(--orange); position: sticky; top: 0; z-index: 99; }
+        .brand-logo { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 900; color: var(--white); text-decoration: none; letter-spacing: -0.5px; }
+        .brand-logo::after { content: '●'; font-size: 10px; color: var(--orange); position: absolute; bottom: 4px; right: -12px; }
+        .back-link { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.7); text-decoration: none; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .back-link:hover { color: var(--white); }
+
+        /* ===== HEADER ===== */
+        .page-header { margin: 40px 0 30px; display: flex; justify-content: space-between; align-items: center; }
+        .page-title { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 800; margin: 0; }
+        .admin-badge { background: #DC2626; color: white; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
+
+        /* ===== ORDER CARD ===== */
+        .order-card { background: var(--white); border-radius: 16px; margin-bottom: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid var(--gray-border); overflow: hidden; }
+
+        .order-header {
+            background: #F8FAFC; padding: 16px 24px; border-bottom: 1px solid var(--gray-border);
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;
+        }
+        .order-id { font-size: 16px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+        .order-date { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+        .order-status { background: #DCFCE7; color: #16A34A; padding: 6px 12px; border-radius: 50px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+
+        .order-customer { font-size: 14px; color: #2563EB; font-weight: 700; background: rgba(37,99,235,0.1); padding: 4px 10px; border-radius: 6px; }
+
+        /* ===== CÁC SẢN PHẨM TRONG ĐƠN ===== */
+        .order-items { padding: 0 24px; }
+        .item-row { display: flex; align-items: center; padding: 20px 0; border-bottom: 1px dashed var(--gray-border); gap: 20px; }
+        .item-row:last-child { border-bottom: none; }
+
+        .item-img { width: 60px; height: 85px; object-fit: cover; border-radius: 6px; border: 1px solid #F1F5F9; }
+        .item-info { flex-grow: 1; }
+        .item-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+        .item-qty { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+        .item-price { font-weight: 800; color: var(--ink); font-size: 15px; }
+
+        /* ===== ORDER FOOTER (TỔNG TIỀN) ===== */
+        .order-footer { padding: 20px 24px; background: #FAFAFA; border-top: 1px solid var(--gray-border); text-align: right; }
+        .total-label { font-size: 15px; color: var(--text-muted); font-weight: 600; margin-right: 12px; }
+        .total-price { font-size: 24px; font-weight: 900; color: var(--orange); }
+
+        .empty-state { text-align: center; padding: 80px 20px; background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="container d-flex justify-content-between align-items-center position-relative">
+        <a href="/books" class="brand-logo">Tiệm sách HihiHaha</a>
+        <a href="/books" class="back-link"><i class="bi bi-house-door"></i> Về trang chủ</a>
+    </div>
+</div>
+
+<div class="container pb-5">
+
+    <div class="page-header">
+        <h2 class="page-title">
+            <i class="bi bi-clock-history text-orange me-2" style="color: var(--orange);"></i>
+            <span th:text="${isAdmin ? 'Quản Lý Tất Cả Đơn Hàng' : 'Lịch Sử Mua Hàng'}"></span>
+        </h2>
+        <div th:if="${isAdmin}" class="admin-badge"><i class="bi bi-shield-lock-fill"></i> QUYỀN ADMIN</div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(invoices)}" class="empty-state">
+        <img src="https://cdn-icons-png.flaticon.com/512/11329/11329060.png" width="120" style="opacity:0.6; margin-bottom:20px;">
+        <h4 class="fw-bold">Chưa có đơn hàng nào!</h4>
+        <p class="text-muted">Có vẻ như danh sách hóa đơn đang trống.</p>
+        <a href="/books" class="btn btn-dark px-4 py-2 mt-2 fw-bold" style="background: var(--ink); border-radius: 8px;">Mua sắm ngay</a>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(invoices)}">
+
+        <div class="order-card" th:each="invoice : ${invoices}">
+            <div class="order-header">
+                <div class="d-flex align-items-center gap-4">
+                    <div class="order-id"><i class="bi bi-receipt-cutoff"></i> Mã đơn: #<span th:text="${invoice.id}"></span></div>
+                    <div class="order-date"><i class="bi bi-calendar3"></i> <span th:text="${#dates.format(invoice.invoiceDate, 'dd/MM/yyyy HH:mm')}"></span></div>
+
+                    <div th:if="${isAdmin}" class="order-customer">
+                        <i class="bi bi-person-circle"></i> Khách: <span th:text="${invoice.user.username}"></span>
+                    </div>
+                </div>
+                <div class="order-status"><i class="bi bi-check-circle-fill"></i> Giao dịch thành công</div>
+            </div>
+
+            <div class="order-items">
+                <div class="item-row" th:each="item : ${invoice.itemInvoices}">
+                    <img th:src="${item.book.imageUrl != null and !item.book.imageUrl.isEmpty() ? item.book.imageUrl : 'https://placehold.co/160x220/F2EDE8/9E8E83?text=Book'}" class="item-img" alt="Bìa">
+
+                    <div class="item-info">
+                        <div class="item-title" th:text="${item.book.title}">Tên sách</div>
+                        <div class="item-qty">Số lượng: x<span th:text="${item.quantity}">1</span></div>
+                    </div>
+
+                    <div class="item-price" th:text="${#numbers.formatDecimal(item.book.price * item.quantity, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
+                </div>
+            </div>
+
+            <div class="order-footer">
+                <span class="total-label">Tổng thanh toán:</span>
+                <span class="total-price" th:text="${#numbers.formatDecimal(invoice.total, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

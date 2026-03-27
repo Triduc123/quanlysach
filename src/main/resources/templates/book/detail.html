@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${book.title} + ' — Tiệm sách HihiHaha'">Tên Sách — Tiệm sách HihiHaha</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            :root {
+                --orange: #003366;           /* Xanh Navy đậm cho nút, thanh menu */
+                --orange-soft: #1e4b8a;      /* Xanh nhạt hơn khi di chuột vào */
+                --orange-gradient: linear-gradient(135deg, #003366, #001f3f);
+                --white: #FFFFFF;            /* Trắng tinh khôi */
+                --bg-page: #f4f7f6;          /* Màu nền xám trắng cực sang */
+                --ink: #111827;              /* Màu chữ đen đậm dễ đọc */
+            }
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--white);
+            color: var(--black);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ─── NAVBAR ────────────────────────── */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 48px; height: 62px;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-family: 'DM Serif Display', serif;
+            font-size: 22px; color: var(--orange);
+            text-decoration: none; letter-spacing: -0.5px;
+        }
+
+        .nav-right { display: flex; align-items: center; gap: 20px; }
+
+        .back-link {
+            font-size: 13px; font-weight: 500; color: var(--gray);
+            text-decoration: none; display: flex; align-items: center; gap: 6px;
+            padding: 7px 16px; border-radius: 100px;
+            border: 1px solid var(--border);
+            transition: 0.2s;
+        }
+        .back-link:hover { color: var(--black); border-color: var(--black); }
+
+        .cart-pill {
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 18px; border-radius: 100px;
+            background: var(--black); color: white;
+            font-size: 13px; font-weight: 600;
+            cursor: pointer; transition: 0.2s;
+            border: none;
+        }
+        .cart-pill i { color: var(--orange); font-size: 15px; }
+        .cart-pill:hover { background: var(--black-soft); }
+
+        /* ─── MAIN LAYOUT ───────────────────── */
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 100vh;
+            padding-top: 62px;
+        }
+
+        /* ─── LEFT: VISUAL ──────────────────── */
+        .panel-visual {
+            position: sticky; top: 62px;
+            height: calc(100vh - 62px);
+            background: var(--gray-light);
+            display: flex; align-items: center; justify-content: center;
+            padding: 60px;
+            border-right: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        /* Decorative grid dots */
+        .panel-visual::before {
+            content: '';
+            position: absolute; inset: 0;
+            background-image: radial-gradient(circle, #d0ccc8 1px, transparent 1px);
+            background-size: 28px 28px;
+            opacity: 0.5;
+        }
+
+        /* Big orange circle accent */
+        .visual-circle {
+            position: absolute;
+            width: 340px; height: 340px;
+            border-radius: 50%;
+            background: var(--orange-light);
+            border: 1px solid rgba(255,77,0,0.15);
+        }
+
+        .book-wrapper {
+            position: relative; z-index: 2;
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+            50% { transform: translateY(-14px) rotate(-0.5deg); }
+        }
+
+        .book-spine {
+            position: absolute; left: -13px; top: 0; bottom: 0;
+            width: 13px;
+            background: linear-gradient(to right, #c8c0b8, #e8e0d8);
+            border-radius: 3px 0 0 3px;
+        }
+
+        .book-cover {
+            width: 220px;
+            border-radius: 3px 12px 12px 3px;
+            box-shadow:
+                    16px 28px 50px rgba(0,0,0,0.18),
+                    4px 4px 0 rgba(0,0,0,0.04);
+            display: block;
+        }
+
+        .corner-tag {
+            position: absolute; bottom: -20px; right: -16px;
+            background: var(--orange); color: white;
+            font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+            padding: 6px 14px; border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        /* ─── RIGHT: INFO ───────────────────── */
+        .panel-info {
+            display: flex; flex-direction: column;
+            justify-content: center;
+            padding: 80px 72px;
+            min-height: calc(100vh - 62px);
+        }
+
+        .meta-row {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .badge-cat {
+            font-size: 10px; font-weight: 700; letter-spacing: 2px;
+            text-transform: uppercase; color: var(--orange);
+            padding: 5px 14px; border-radius: 100px;
+            border: 1px solid rgba(255,77,0,0.25);
+            background: var(--orange-light);
+        }
+        .badge-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--border); }
+        .badge-sub { font-size: 12px; font-weight: 500; color: var(--gray); }
+
+        .book-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(34px, 3.8vw, 52px);
+            line-height: 1.08; letter-spacing: -1px;
+            color: var(--black);
+            margin-bottom: 20px;
+        }
+
+        .author-row {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 36px;
+        }
+        .author-avatar {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: var(--orange); color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; font-weight: 800; flex-shrink: 0;
+        }
+        .author-name { font-size: 14px; color: var(--gray); font-weight: 500; }
+        .author-name strong { color: var(--black-soft); font-weight: 600; }
+
+        /* ─── DIVIDER ────────────────────────── */
+        .divider { height: 1px; background: var(--border); margin-bottom: 36px; }
+
+        /* ─── DESC ──────────────────────────── */
+        .desc {
+            font-size: 15px; line-height: 1.85;
+            color: var(--gray); font-weight: 400;
+            margin-bottom: 44px;
+        }
+
+        /* ─── PRICE ─────────────────────────── */
+        .price-row {
+            display: flex; align-items: baseline; gap: 12px;
+            margin-bottom: 28px;
+        }
+        .price {
+            font-family: 'DM Serif Display', serif;
+            font-size: 48px; line-height: 1;
+            color: var(--orange); letter-spacing: -2px;
+        }
+        .price-unit { font-size: 18px; color: var(--gray); font-weight: 400; }
+
+        /* ─── CTA ───────────────────────────── */
+        .cta-row { display: flex; gap: 10px; margin-bottom: 36px; }
+
+        .btn-buy {
+            flex: 1;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            padding: 17px 32px; border-radius: 12px; border: none;
+            background: var(--orange); color: white;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px; font-weight: 700;
+            cursor: pointer; transition: 0.25s;
+            box-shadow: 0 4px 20px rgba(255,77,0,0.25);
+        }
+        .btn-buy:hover {
+            background: #e63d00;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(255,77,0,0.35);
+        }
+        .btn-buy:active { transform: translateY(0); }
+        .btn-buy.success { background: #16a34a; box-shadow: 0 4px 20px rgba(22,163,74,0.25); }
+
+        .btn-wishlist {
+            width: 54px; height: 54px; border-radius: 12px; flex-shrink: 0;
+            border: 1.5px solid var(--border);
+            background: transparent; color: var(--gray);
+            font-size: 19px; cursor: pointer; transition: 0.2s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .btn-wishlist:hover { color: var(--orange); border-color: var(--orange); background: var(--orange-light); }
+
+        /* ─── TRUST ─────────────────────────── */
+        .trust-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .trust-item {
+            display: flex; flex-direction: column; gap: 4px;
+            padding: 16px 18px; border-radius: 12px;
+            background: var(--gray-light);
+            border: 1px solid var(--border);
+            transition: 0.2s;
+        }
+        .trust-item:hover { border-color: rgba(255,77,0,0.3); background: var(--orange-light); }
+        .trust-item i { font-size: 18px; color: var(--orange); margin-bottom: 4px; }
+        .trust-item strong { font-size: 12px; font-weight: 700; color: var(--black); }
+        .trust-item span { font-size: 11px; color: var(--gray); }
+
+        /* ─── ANIMATIONS ────────────────────── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .panel-info > * { animation: fadeUp 0.55s ease both; }
+        .panel-info > *:nth-child(1) { animation-delay: 0.05s; }
+        .panel-info > *:nth-child(2) { animation-delay: 0.12s; }
+        .panel-info > *:nth-child(3) { animation-delay: 0.18s; }
+        .panel-info > *:nth-child(4) { animation-delay: 0.24s; }
+        .panel-info > *:nth-child(5) { animation-delay: 0.30s; }
+        .panel-info > *:nth-child(6) { animation-delay: 0.36s; }
+        .panel-info > *:nth-child(7) { animation-delay: 0.42s; }
+        .panel-info > *:nth-child(8) { animation-delay: 0.48s; }
+
+        /* ─── RESPONSIVE ────────────────────── */
+        @media (max-width: 900px) {
+            nav { padding: 0 20px; }
+            main { grid-template-columns: 1fr; }
+            .panel-visual {
+                position: relative; top: auto;
+                height: 52vw; min-height: 260px;
+                border-right: none; border-bottom: 1px solid var(--border);
+                padding: 32px;
+            }
+            .book-cover { width: 150px; }
+            .panel-info { padding: 40px 24px; min-height: auto; }
+            .price { font-size: 40px; }
+            .trust-grid { grid-template-columns: 1fr 1fr; }
+            .trust-grid .trust-item:last-child { grid-column: span 2; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <a href="/books" class="logo">Tiệm sách HihiHaha</a>
+    <div class="nav-right">
+        <a href="/books" class="back-link">
+            <i class="bi bi-arrow-left"></i> Kho sách
+        </a>
+        <button class="cart-pill">
+            <i class="bi bi-bag-fill"></i>
+            <span id="cartCount" th:text="${totalCartItems != null ? totalCartItems : 0}">0</span> món
+        </button>
+    </div>
+</nav>
+
+<main>
+
+    <!-- LEFT: Visual -->
+    <div class="panel-visual">
+        <div class="visual-circle"></div>
+        <div class="book-wrapper">
+            <div class="book-spine"></div>
+            <img
+                    th:src="${book.imageUrl != null and !book.imageUrl.isEmpty() ? book.imageUrl : 'https://placehold.co/320x460/F2F0ED/FF4D00?text=Tiệm sách HihiHaha'}"
+                    class="book-cover" alt="Bìa sách">
+            <div class="corner-tag">Đặc sắc</div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Info -->
+    <div class="panel-info">
+
+        <div class="meta-row">
+            <span class="badge-cat" th:text="${book.category}">CATEGORY</span>
+            <div class="badge-dot"></div>
+            <span class="badge-sub">Sách chính hãng</span>
+        </div>
+
+        <h1 class="book-title" th:text="${book.title}">Tên Cuốn Sách Grand Edition</h1>
+
+        <div class="author-row">
+            <div class="author-avatar" th:text="${book.author != null ? book.author.substring(0,1).toUpperCase() : 'A'}">A</div>
+            <div class="author-name">Tác giả &nbsp;<strong th:text="${book.author}">Tên Tác Giả</strong></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <p class="desc">
+            Đây không chỉ là một cuốn sách — mà là cả một thế giới tri thức đang chờ bạn khám phá.
+            Mọi trang giấy đều chứa đựng tâm huyết và những kiến thức vô giá được tích lũy từ kinh nghiệm
+            thực tế. Sách hiện đang được trợ giá đặc biệt chỉ có tại Tiệm sách HihiHaha.
+        </p>
+
+        <div class="price-row">
+            <div class="price" th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')}">149.000</div>
+            <span class="price-unit">₫</span>
+        </div>
+
+        <div class="cta-row">
+            <button class="btn-buy" id="addToCartBtn" th:data-id="${book.id}">
+                <i class="bi bi-cart-plus-fill"></i>
+                Chọn cuốn này
+            </button>
+            <button class="btn-wishlist" title="Lưu sau">
+                <i class="bi bi-heart"></i>
+            </button>
+        </div>
+
+        <div class="trust-grid">
+            <div class="trust-item">
+                <i class="bi bi-lightning-charge-fill"></i>
+                <strong>Giao nhanh 2h</strong>
+                <span>Nội thành HCM & HN</span>
+            </div>
+            <div class="trust-item">
+                <i class="bi bi-shield-check-fill"></i>
+                <strong>Chính hãng 100%</strong>
+                <span>Có tem kiểm định</span>
+            </div>
+            <div class="trust-item">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                <strong>Đổi trả 7 ngày</strong>
+                <span>Nếu sách lỗi in</span>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<script>
+    const btn = document.getElementById('addToCartBtn');
+    btn.addEventListener('click', function () {
+        const bookId = this.getAttribute('data-id');
+        fetch(`/cart/add/${bookId}`, { method: 'POST' })
+            .then(r => r.ok ? r.text() : Promise.reject())
+            .then(total => {
+                document.getElementById('cartCount').textContent = total;
+                const orig = btn.innerHTML;
+                btn.innerHTML = '<i class="bi bi-check-lg"></i> Đã vào giỏ!';
+                btn.classList.add('success');
+                setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('success'); }, 1800);
+            })
+            .catch(() => alert('Vui lòng đăng nhập để mua sách!'));
+    });
+</script>
+</body>
+</html>

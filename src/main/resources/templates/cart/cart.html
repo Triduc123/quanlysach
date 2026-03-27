@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ hàng của bạn - Tiệm sách HihiHaha</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --orange: #003366;           /* Xanh Navy đậm cho nút, thanh menu */
+            --orange-soft: #1e4b8a;      /* Xanh nhạt hơn khi di chuột vào */
+            --orange-gradient: linear-gradient(135deg, #003366, #001f3f);
+            --white: #FFFFFF;            /* Trắng tinh khôi */
+            --bg-page: #f4f7f6;          /* Màu nền xám trắng cực sang */
+            --ink: #111827;              /* Màu chữ đen đậm dễ đọc */
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-page);
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        /* ===== TOPBAR ĐEN (ĐỒNG BỘ TRANG CHỦ) ===== */
+        .topbar {
+            background: var(--ink);
+            padding: 16px 0;
+            border-bottom: 3px solid var(--orange);
+            position: sticky; top: 0; z-index: 99;
+        }
+        .brand-logo {
+            font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 900;
+            color: var(--white); text-decoration: none; letter-spacing: -0.5px;
+        }
+        .brand-logo::after { content: '●'; font-size: 10px; color: var(--orange); position: absolute; bottom: 4px; right: -12px; }
+        .back-link { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.7); text-decoration: none; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .back-link:hover { color: var(--white); }
+
+        /* ===== THANH TIẾN TRÌNH (BỚT TRỐNG TRẢI) ===== */
+        .checkout-steps {
+            display: flex; align-items: center; justify-content: center; gap: 15px;
+            margin: 40px 0;
+        }
+        .step { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; color: var(--text-muted); }
+        .step.active { color: var(--orange); }
+        .step-num {
+            width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            background: var(--white); border: 2px solid var(--gray-border);
+        }
+        .step.active .step-num { background: var(--orange); border-color: var(--orange); color: var(--white); }
+        .step-line { width: 50px; height: 2px; background: var(--gray-border); }
+
+        /* ===== DANH SÁCH CARD SẢN PHẨM ===== */
+        .cart-header-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 800; margin-bottom: 20px; }
+
+        .cart-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.02);
+            transition: 0.3s;
+        }
+        .cart-card:hover { box-shadow: 0 8px 25px rgba(0,0,0,0.06); transform: translateY(-2px); }
+
+        .item-img-wrap {
+            width: 90px; height: 120px; background: #F8FAFC; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid #F1F5F9;
+        }
+        .item-img { max-width: 85%; max-height: 85%; object-fit: contain; filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.1)); }
+
+        .item-info { flex-grow: 1; }
+        .item-title { font-size: 17px; font-weight: 700; color: var(--ink); margin-bottom: 6px; line-height: 1.3; }
+        .item-price-unit { color: var(--text-muted); font-size: 14px; font-weight: 500; }
+
+        /* Bộ nút số lượng dạng Pill */
+        .qty-wrapper {
+            display: flex; align-items: center; background: #F3F4F6;
+            border-radius: 50px; padding: 4px; border: 1px solid #E5E7EB;
+        }
+        .qty-btn {
+            width: 32px; height: 32px; background: var(--white); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--ink); text-decoration: none; font-size: 16px; font-weight: bold; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: 0.2s;
+        }
+        .qty-btn:hover { background: var(--orange); color: var(--white); }
+        .qty-val { width: 34px; text-align: center; font-weight: 700; font-size: 14px; color: var(--ink); }
+
+        .item-total { font-size: 18px; font-weight: 800; color: var(--orange); width: 130px; text-align: right; }
+
+        .btn-remove {
+            color: #9CA3AF; font-size: 20px; text-decoration: none; transition: 0.2s; padding: 10px;
+        }
+        .btn-remove:hover { color: #EF4444; }
+
+        /* ===== SUMMARY CARD ===== */
+        .summary-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            position: sticky; top: 100px;
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        .summary-title { font-size: 20px; font-weight: 800; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 16px; font-size: 15px; color: var(--text-muted); }
+        .summary-row strong { color: var(--ink); font-weight: 700; }
+
+        .divider { height: 1px; background: var(--gray-border); margin: 20px 0; border: none; }
+
+        .summary-total { display: flex; justify-content: space-between; align-items: center; }
+        .summary-total .label { font-size: 16px; font-weight: 700; color: var(--ink); }
+        .summary-total .price { font-size: 28px; font-weight: 900; color: var(--orange); }
+
+        .btn-checkout {
+            background: var(--orange); color: var(--white); border: none; width: 100%; padding: 16px;
+            border-radius: 12px; font-weight: 800; font-size: 15px; margin-top: 25px; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+            box-shadow: 0 4px 15px rgba(255,77,0,0.2);
+        }
+        .btn-checkout:hover { background: var(--orange-hover); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255,77,0,0.3); color: white;}
+
+        .btn-clear-cart {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            color: var(--text-muted); text-decoration: none; font-size: 14px; font-weight: 600; margin-top: 20px; transition: 0.2s;
+        }
+        .btn-clear-cart:hover { color: #EF4444; }
+
+        /* ===== EMPTY CART ===== */
+        .empty-cart { background: var(--white); border-radius: 20px; padding: 60px 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        .empty-icon { font-size: 64px; color: #D1D5DB; margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="container d-flex justify-content-between align-items-center position-relative">
+        <a href="/books" class="brand-logo">Tiệm sách HihiHaha</a>
+        <a href="/books" class="back-link"><i class="bi bi-arrow-left"></i> Tiếp tục mua sắm</a>
+    </div>
+</div>
+
+<div class="container pb-5">
+
+    <div class="checkout-steps">
+        <div class="step active">
+            <div class="step-num">1</div>
+            Giỏ hàng
+        </div>
+        <div class="step-line"></div>
+        <div class="step">
+            <div class="step-num">2</div>
+            Thanh toán
+        </div>
+        <div class="step-line"></div>
+        <div class="step">
+            <div class="step-num"><i class="bi bi-check-lg"></i></div>
+            Hoàn tất
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(cartItems)}" class="empty-cart">
+        <div class="empty-icon"><i class="bi bi-cart-x"></i></div>
+        <h4 class="fw-bold mb-2">Giỏ hàng của bạn đang trống</h4>
+        <p class="text-muted mb-4">Hãy chọn thêm các sản phẩm yêu thích để tiến hành thanh toán nhé.</p>
+        <a href="/books" class="btn btn-dark px-4 py-2 fw-bold" style="background: var(--ink); border-radius: 8px;">ĐI ĐẾN CỬA HÀNG</a>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(cartItems)}" class="row g-4">
+
+        <div class="col-lg-8">
+            <h3 class="cart-header-title">Giỏ hàng <span class="fs-5 text-muted fw-normal ms-2" th:text="'(' + ${@cartService.getTotalItems()} + ' sản phẩm)'"></span></h3>
+
+            <div class="cart-list">
+                <div class="cart-card" th:each="item : ${cartItems}">
+
+                    <div class="item-img-wrap">
+                        <img th:src="${item.imageUrl != null and !item.imageUrl.isEmpty() ? item.imageUrl : 'https://placehold.co/160x220/F2EDE8/9E8E83?text=Book'}" class="item-img" alt="Bìa sách">
+                    </div>
+
+                    <div class="item-info">
+                        <div class="item-title" th:text="${item.title}">Tên sách</div>
+                        <div class="item-price-unit" th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
+                    </div>
+
+                    <div class="qty-wrapper">
+                        <a th:href="@{/cart/dec/{id}(id=${item.bookId})}" class="qty-btn"><i class="bi bi-dash"></i></a>
+                        <div class="qty-val" th:text="${item.quantity}">1</div>
+                        <a th:href="@{/cart/inc/{id}(id=${item.bookId})}" class="qty-btn"><i class="bi bi-plus"></i></a>
+                    </div>
+
+                    <div class="item-total" th:text="${#numbers.formatDecimal(item.price * item.quantity, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
+
+                    <a th:href="@{/cart/remove/{id}(id=${item.bookId})}" class="btn-remove" title="Xóa">
+                        <i class="bi bi-trash3"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="summary-card">
+                <div class="summary-title"><i class="bi bi-receipt text-orange" style="color: var(--orange);"></i> Chi tiết đơn hàng</div>
+
+                <div class="summary-row">
+                    <span>Tạm tính</span>
+                    <strong th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Phí vận chuyển</span>
+                    <strong style="color: #10B981;">Miễn phí</strong>
+                </div>
+
+                <hr class="divider">
+
+                <div class="summary-total">
+                    <span class="label">Tổng cộng</span>
+                    <span class="price" th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</span>
+                </div>
+
+                <a href="/cart/checkout" class="btn-checkout">
+                    TIẾN HÀNH THANH TOÁN <i class="bi bi-arrow-right ms-1 fs-5"></i>
+                </a>
+
+                <a href="/cart/clear" class="btn-clear-cart" onclick="return confirm('Bạn muốn xóa tất cả sản phẩm khỏi giỏ hàng?');">
+                    <i class="bi bi-x-circle"></i> Xóa sạch giỏ hàng
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
